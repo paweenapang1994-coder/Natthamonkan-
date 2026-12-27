@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ตะลุยอวกาศ RT ป.1</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-mid: #1e293b;
+      --card: rgba(30, 41, 59, 0.92);
+      --accent: #38bdf8;
+      --gold: #facc15;
+      --green: #22c55e;
+      --red: #ef4444;
+      --pink: #f472b6;
+      --purple: #a78bfa;
+      --text: #f8fafc;
+    }
+    * { box-sizing: border-box; font-family: 'Mali', sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 20%, #1e1b4b, #0f172a 60%, #020617);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    .stars {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 10% 20%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 30% 70%, #fde047, transparent),
+        radial-gradient(2px 2px at 50% 40%, #bae6fd, transparent),
+        radial-gradient(1.5px 1.5px at 75% 15%, #fff, transparent),
+        radial-gradient(2px 2px at 88% 80%, #f9a8d4, transparent),
+        radial-gradient(1px 1px at 65% 60%, #fff, transparent);
+      background-size: 260px 260px;
+      animation: twinkle 6s ease-in-out infinite alternate;
+    }
+    @keyframes twinkle { 0% { opacity: 0.65; } 100% { opacity: 1; } }
+    .container {
+      position: relative; z-index: 1;
+      max-width: 820px; margin: 0 auto; padding: 14px 16px 40px;
+    }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px; padding: 10px 14px; margin-bottom: 14px;
+      backdrop-filter: blur(8px);
+    }
+    .btn {
+      border: none; border-radius: 12px; padding: 9px 15px; font-weight: 700;
+      cursor: pointer; transition: transform 0.12s, box-shadow 0.12s;
+      font-size: 0.95rem; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: linear-gradient(135deg, #38bdf8, #6366f1); color: #fff; box-shadow: 0 4px 14px rgba(56,189,248,0.35); }
+    .btn-gold { background: linear-gradient(135deg, #fde047, #f59e0b); color: #1e293b; box-shadow: 0 4px 14px rgba(250,204,21,0.35); }
+    .btn-green { background: linear-gradient(135deg, #4ade80, #16a34a); color: #052e16; }
+    .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-danger { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .btn-sm { padding: 6px 11px; font-size: 0.85rem; }
+    .card {
+      background: var(--card); border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 24px; padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+    }
+    h1, h2, h3 { margin: 0 0 10px; }
+    .title-glow {
+      text-align: center; font-size: 1.9rem;
+      background: linear-gradient(90deg, #fde047, #38bdf8, #f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .grid-avatars {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0;
+    }
+    @media (min-width: 600px) { .grid-avatars { grid-template-columns: repeat(6, 1fr); } }
+    .avatar-opt {
+      background: rgba(255,255,255,0.06); border: 2px solid transparent; border-radius: 16px;
+      padding: 8px; text-align: center; cursor: pointer; transition: 0.15s;
+    }
+    .avatar-opt.selected { border-color: var(--gold); background: rgba(250,204,21,0.16); transform: translateY(-2px); }
+    .input-row { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
+    @media (min-width: 560px) { .input-row { grid-template-columns: 2fr 1fr 1fr; } }
+    input[type="text"], textarea {
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: 2px solid rgba(148,163,184,0.3);
+      background: rgba(15,23,42,0.8); color: #fff; font-size: 1rem; outline: none;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+    .art-box {
+      background: linear-gradient(180deg, #e0f2fe 0%, #fef9c3 100%);
+      border-radius: 20px; padding: 14px; margin: 12px auto; max-width: 440px;
+      display: flex; align-items: center; justify-content: center; min-height: 170px;
+      box-shadow: inset 0 -6px 0 rgba(0,0,0,0.08), 0 8px 20px rgba(0,0,0,0.25);
+      border: 4px solid #fff;
+    }
+    .art-box svg { max-width: 100%; height: 150px; }
+    .q-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .badge {
+      padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
+      background: rgba(56,189,248,0.2); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4);
+    }
+    .badge-gold { background: rgba(250,204,21,0.2); color: #fde047; border-color: rgba(250,204,21,0.4); }
+    .progress-bar {
+      height: 10px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; margin: 8px 0 14px;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, #38bdf8, #4ade80, #facc15); transition: width 0.3s;
+    }
+    .q-text {
+      font-size: 1.25rem; font-weight: 700; line-height: 1.5; margin: 10px 0 14px;
+      display: flex; align-items: flex-start; gap: 10px; justify-content: space-between;
+    }
+    .options { display: grid; gap: 10px; }
+    .opt-row { display: flex; gap: 8px; align-items: stretch; }
+    .opt-btn {
+      flex: 1; text-align: left; padding: 13px 16px; border-radius: 16px;
+      background: rgba(15,23,42,0.75); border: 2px solid rgba(148,163,184,0.3);
+      color: #fff; font-size: 1.1rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 12px; transition: 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(56,189,248,0.15); }
+    .opt-btn.correct { border-color: var(--green); background: rgba(34,197,94,0.25); }
+    .opt-btn.wrong { border-color: var(--red); background: rgba(239,68,68,0.25); }
+    .opt-num {
+      width: 30px; height: 30px; border-radius: 10px; background: rgba(255,255,255,0.12);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 700;
+    }
+    .speak-btn {
+      width: 50px; border-radius: 14px; border: none; cursor: pointer;
+      background: rgba(99,102,241,0.35); color: #fff; font-size: 1.25rem;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .speak-btn:hover { background: rgba(99,102,241,0.6); }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .chip {
+      background: #e0f2fe; color: #0f172a; padding: 6px 12px; border-radius: 999px;
+      font-weight: 700; cursor: pointer; border: 2px solid #38bdf8;
+    }
+    .feedback {
+      margin-top: 12px; padding: 12px 14px; border-radius: 14px; font-weight: 600;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: rgba(34,197,94,0.2); border: 1px solid #4ade80; color: #bbf7d0; }
+    .feedback.no { background: rgba(239,68,68,0.2); border: 1px solid #f87171; color: #fecaca; }
+    .meteor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+    .meteor-box {
+      background: linear-gradient(145deg, #fbbf24, #d97706); border: 3px solid #fef08a;
+      border-radius: 20px; padding: 24px 10px; text-align: center; cursor: pointer;
+      color: #1e293b; font-weight: 700; font-size: 1.1rem; box-shadow: 0 8px 20px rgba(245,158,11,0.35);
+      transition: transform 0.2s;
+    }
+    .meteor-box:hover { transform: scale(1.05); }
+    .profile-list { display: grid; gap: 8px; margin-top: 10px; }
+    .profile-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.06); padding: 10px 12px; border-radius: 14px;
+    }
+    .hidden { display: none !important; }
+    .cert {
+      background: linear-gradient(135deg, #fefce8, #e0f2fe); color: #0f172a;
+      border: 8px double #f59e0b; border-radius: 24px; padding: 26px; text-align: center;
+    }
+    @media print {
+      body { background: #fff !important; }
+      .stars, .topbar, .no-print { display: none !important; }
+      .cert { border: 6px double #d97706; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="container">
+    <!-- Top bar -->
+    <div class="topbar no-print">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:1.3rem;">🚀</span>
+        <strong>ตะลุยอวกาศ RT ป.1</strong>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="btn btn-ghost btn-sm" id="btnToggleTTS" onclick="toggleTTS()">🔊 เสียงอ่าน: เปิด</button>
+        <button class="btn btn-ghost btn-sm" onclick="stopTTS()">⏹ หยุดอ่าน</button>
+        <button class="btn btn-ghost btn-sm" id="btnToggleSFX" onclick="toggleSFX()">🔔 เอฟเฟกต์: เปิด</button>
+        <button class="btn btn-danger btn-sm hidden" id="btnExitHome" onclick="exitToHome()">🚪 ออก/พักภารกิจ</button>
+      </div>
+    </div>
+
+    <!-- Home / Profile Screen -->
+    <div id="screenHome" class="card">
+      <h1 class="title-glow">ตะลุยอวกาศ RT ป.1</h1>
+      <p style="text-align:center;color:#cbd5e1;margin-top:0;">
+        ภารกิจอ่านรู้เรื่องและแต่งประโยค 30 ข้อ ตามแนวข้อสอบ RT ปีการศึกษา 2565
+      </p>
+
+      <div class="input-row">
+        <input type="text" id="inName" placeholder="ชื่อ - นามสกุล (เช่น ด.ช.มานะ ใจดี)" />
+        <input type="text" id="inClass" placeholder="ชั้น (เช่น ป.1/1)" />
+        <input type="text" id="inNo" placeholder="เลขที่ (เช่น 5)" />
+      </div>
+
+      <div style="font-weight:700;margin-bottom:6px;">เลือกตัวละครนักบินอวกาศ 3D</div>
+      <div class="grid-avatars" id="avatarGrid"></div>
+
+      <div style="text-align:center;margin-top:14px;">
+        <button class="btn btn-gold" style="font-size:1.1rem;padding:12px 26px;" onclick="startNewGame()">
+          🚀 เริ่มตะลุยอวกาศ!
+        </button>
+      </div>
+
+      <div id="savedProfilesWrap" class="hidden" style="margin-top:20px;border-top:1px solid rgba(255,255,255,0.12);padding-top:14px;">
+        <h3 style="color:#fde047;">📂 ภารกิจที่บันทึกไว้ (กลับมาเล่นต่อได้)</h3>
+        <div class="profile-list" id="profileList"></div>
+      </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="screenGame" class="card hidden">
+      <div class="q-header">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="hudAvatar" style="display:inline-flex;width:36px;height:36px;"></span>
+          <div>
+            <div style="font-weight:700;font-size:0.95rem;" id="hudPlayer">นักบิน</div>
+            <div style="font-size:0.8rem;color:#94a3b8;" id="hudMeta">ป.1 | เลขที่ -</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="badge" id="hudStage">ด่าน 1</span>
+          <span class="badge badge-gold">⭐ <span id="hudScore">0</span> แต้ม</span>
+          <span class="badge" id="hudCombo">🔥 x0</span>
+        </div>
+      </div>
+
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+      <div class="art-box" id="artBox"></div>
+
+      <div class="q-text">
+        <span id="qPrompt">คำถาม</span>
+        <button class="speak-btn" onclick="speakPrompt()" title="ฟังเสียงคำถาม">🔊</button>
+      </div>
+
+      <!-- Multiple Choice area -->
+      <div class="options" id="optionsArea"></div>
+
+      <!-- Sentence Writing area (Q11-15) -->
+      <div id="writeArea" class="hidden">
+        <p style="font-size:0.9rem;color:#cbd5e1;margin:0 0 6px;">
+          💡 กดคำใบ้เพื่อนำไปเรียง หรือพิมพ์ประโยคให้ได้ใจความ (ใคร + ทำอะไร):
+        </p>
+        <div class="chip-wrap" id="hintChips"></div>
+        <textarea id="sentenceInput" rows="2" placeholder="พิมพ์ประโยคสั้น ๆ ที่ตรงกับภาพที่นี่..."></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn btn-primary" onclick="checkSentence()">✅ ตรวจประโยค</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('sentenceInput').value=''">🧹 ล้างข้อความ</button>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedbackBox"></div>
+
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+        <button class="btn btn-green hidden" id="btnNext" onclick="nextQuestion()">ข้อถัดไป ➡️</button>
+      </div>
+    </div>
+
+    <!-- Bonus Meteor Screen -->
+    <div id="screenBonus" class="card hidden" style="text-align:center;">
+      <h2 style="color:#fde047;font-size:1.7rem;">✨ ด่านโบนัส: กล่องสุ่มอุกกาบาตทองคำ!</h2>
+      <p style="color:#cbd5e1;">เก่งมาก! ผ่านด่านที่ 1 แล้ว เลือกเปิดกล่องอุกกาบาต 1 กล่องเพื่อรับแต้มโบนัสฟรี</p>
+      <div class="meteor-grid">
+        <div class="meteor-box" onclick="pickMeteor(0)">☄️<br>กล่องที่ 1</div>
+        <div class="meteor-box" onclick="pickMeteor(1)">☄️<br>กล่องที่ 2</div>
+        <div class="meteor-box" onclick="pickMeteor(2)">☄️<br>กล่องที่ 3</div>
+      </div>
+      <div id="bonusResult" style="font-size:1.25rem;font-weight:700;color:#4ade80;min-height:32px;"></div>
+      <button class="btn btn-gold hidden" id="btnAfterBonus" onclick="resumeAfterBonus()">ลุยด่านที่ 2 ต่อเลย! 🚀</button>
+    </div>
+
+    <!-- Finish / Certificate Screen -->
+    <div id="screenFinish" class="card hidden">
+      <div class="cert">
+        <div style="font-size:2.4rem;">🏆🚀🌟</div>
+        <h1 style="color:#0284c7;margin:6px 0;">เกียรติบัตรผู้พิชิตอวกาศ RT ป.1</h1>
+        <p style="font-size:1.1rem;margin:8px 0;">ขอมอบให้แก่</p>
+        <h2 style="font-size:1.8rem;color:#b45309;margin:4px 0;" id="certName">-</h2>
+        <p style="font-size:1.05rem;margin:4px 0 14px;" id="certMeta">ชั้น - เลขที่ -</p>
+        <div style="background:#fff;border-radius:16px;padding:14px;display:inline-block;border:2px solid #fbbf24;min-width:240px;">
+          <div style="font-size:1.2rem;font-weight:700;color:#0f172a;">คะแนนรวม: <span id="certScore" style="color:#16a34a;">0</span> แต้ม</div>
+          <div style="font-size:0.95rem;color:#475569;margin-top:4px;" id="certRank">ยศ: นักสำรวจอวกาศ</div>
+        </div>
+        <p style="font-size:0.9rem;color:#64748b;margin-top:16px;">แบบทดสอบการอ่านรู้เรื่อง ป.1 (แนวข้อสอบ RT ปีการศึกษา 2565)</p>
+      </div>
+      <div class="no-print" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+        <button class="btn btn-primary" onclick="window.print()">🖨️ พิมพ์เกียรติบัตร</button>
+        <button class="btn btn-gold" onclick="exitToHome()">🏠 กลับหน้าแรก</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = 'rt_space_profiles_v2';
+let ttsEnabled = true;
+let sfxEnabled = true;
+let audioCtx = null;
+let selectedAvatar = 0;
+let currentProfile = null;
+let bonusDone = false;
+
+const AVATARS = [
+  { name: 'กัปตันฟ้า', color: '#38bdf8', visor: '#fef08a' },
+  { name: 'นักบินชมพู', color: '#f472b6', visor: '#e0f2fe' },
+  { name: 'ผู้พิทักษ์เขียว', color: '#4ade80', visor: '#fde047' },
+  { name: 'จรวดส้ม', color: '#fb923c', visor: '#bae6fd' },
+  { name: 'ดาวม่วง', color: '#a78bfa', visor: '#fef08a' },
+  { name: 'สายฟ้าทอง', color: '#facc15', visor: '#e0f2fe' }
+];
+
+function getAvatarSVG(idx, size=48) {
+  const a = AVATARS[idx % AVATARS.length];
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64">
+    <defs>
+      <radialGradient id="hg${idx}" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="${a.color}"/>
+      </radialGradient>
+    </defs>
+    <rect x="16" y="38" width="32" height="22" rx="10" fill="${a.color}"/>
+    <circle cx="32" cy="24" r="18" fill="url(#hg${idx})"/>
+    <ellipse cx="32" cy="24" rx="12" ry="9" fill="${a.visor}" stroke="#0f172a" stroke-width="2"/>
+    <circle cx="28" cy="23" r="2" fill="#0f172a"/>
+    <circle cx="36" cy="23" r="2" fill="#0f172a"/>
+    <path d="M29 28 Q32 31 35 28" stroke="#0f172a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <rect x="26" y="44" width="12" height="8" rx="3" fill="#fff" opacity="0.85"/>
+    <circle cx="32" cy="48" r="2" fill="#ef4444"/>
+  </svg>`;
+}
+
+// Crisp 3D-shaded SVG art matched to each RT question
+function getArtSVG(type) {
+  const wrap = (inner, bg='#fff') => `<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+  switch(type) {
+    case 'durian':
+      return wrap(`<ellipse cx="110" cy="118" rx="45" ry="10" fill="rgba(0,0,0,0.12)"/>
+        <path d="M110 22 L115 36" stroke="#713f12" stroke-width="7" stroke-linecap="round"/>
+        <ellipse cx="110" cy="76" rx="46" ry="42" fill="#a3e635" stroke="#4d7c0f" stroke-width="3"/>
+        <path d="M80 50 L88 42 L95 52 M105 40 L112 32 L119 42 M130 50 L138 42 L144 54 M72 78 L80 68 L88 80 M135 78 L143 68 L151 80 M96 96 L105 86 L113 98 M116 96 L124 86 L132 98" fill="#84cc16" stroke="#4d7c0f" stroke-width="2"/>`);
+    case 'arrow':
+      return wrap(`<ellipse cx="110" cy="116" rx="50" ry="9" fill="rgba(0,0,0,0.1)"/>
+        <path d="M40 70 L135 70 L135 42 L185 75 L135 108 L135 80 L40 80 Z" fill="#ef4444" stroke="#991b1b" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M45 64 L132 64" stroke="#fca5a5" stroke-width="4" stroke-linecap="round"/>`);
+    case 'squid':
+      return wrap(`<ellipse cx="110" cy="118" rx="42" ry="8" fill="rgba(0,0,0,0.1)"/>
+        <path d="M110 20 L142 66 L78 66 Z" fill="#f472b6" stroke="#be185d" stroke-width="3"/>
+        <ellipse cx="110" cy="74" rx="26" ry="20" fill="#fbcfe8" stroke="#be185d" stroke-width="3"/>
+        <circle cx="101" cy="72" r="4" fill="#0f172a"/><circle cx="119" cy="72" r="4" fill="#0f172a"/>
+        <path d="M90 92 Q85 112 78 118 M102 94 Q100 114 96 120 M118 94 Q120 114 124 120 M130 92 Q135 112 142 118" stroke="#ec4899" stroke-width="6" fill="none" stroke-linecap="round"/>`);
+    case 'phone':
+      return wrap(`<rect x="78" y="20" width="64" height="104" rx="14" fill="#1e293b" stroke="#475569" stroke-width="4"/>
+        <rect x="85" y="34" width="50" height="72" rx="6" fill="#38bdf8"/>
+        <circle cx="110" cy="115" r="5" fill="#cbd5e1"/>
+        <rect x="92" y="42" width="16" height="16" rx="4" fill="#fde047"/>
+        <rect x="112" y="42" width="16" height="16" rx="4" fill="#4ade80"/>
+        <rect x="92" y="64" width="36" height="12" rx="4" fill="#fff"/>`);
+    case 'bike':
+      return wrap(`<circle cx="68" cy="94" r="24" fill="none" stroke="#1e293b" stroke-width="6"/>
+        <circle cx="152" cy="94" r="24" fill="none" stroke="#1e293b" stroke-width="6"/>
+        <path d="M68 94 L102 58 L142 58 L152 94 M102 58 L112 94 L68 94 M142 58 L138 40 L156 40" stroke="#ef4444" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="90" y="48" width="22" height="7" rx="3" fill="#0f172a"/>`);
+    case 'pole':
+      return wrap(`<rect x="104" y="20" width="12" height="106" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+        <rect x="70" y="34" width="80" height="8" rx="3" fill="#64748b"/>
+        <rect x="78" y="54" width="64" height="7" rx="3" fill="#64748b"/>
+        <path d="M10 42 Q40 52 74 38 M146 38 Q180 52 210 42" stroke="#1e293b" stroke-width="2.5" fill="none"/>
+        <circle cx="78" cy="34" r="5" fill="#fde047"/><circle cx="142" cy="34" r="5" fill="#fde047"/>`);
+    case 'shrimp':
+      return wrap(`<ellipse cx="110" cy="112" rx="64" ry="14" fill="#fff" stroke="#cbd5e1" stroke-width="3"/>
+        <path d="M72 88 C72 52, 130 48, 146 78 C154 92, 140 104, 128 98" fill="#fb923c" stroke="#c2410c" stroke-width="4" stroke-linecap="round"/>
+        <path d="M72 88 L56 96 L64 80" fill="#ea580c"/>
+        <circle cx="136" cy="70" r="3.5" fill="#0f172a"/>
+        <path d="M144 74 Q168 62 178 50" stroke="#c2410c" stroke-width="2.5" fill="none"/>`);
+    case 'pan':
+      return wrap(`<ellipse cx="96" cy="82" rx="54" ry="26" fill="#334155" stroke="#0f172a" stroke-width="4"/>
+        <ellipse cx="96" cy="78" rx="44" ry="18" fill="#475569"/>
+        <rect x="144" y="72" width="58" height="14" rx="6" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+        <circle cx="96" cy="78" r="10" fill="#facc15"/><circle cx="96" cy="78" r="18" fill="none" stroke="#fff" stroke-width="5"/>`);
+    case 'bath':
+      return wrap(`<rect x="52" y="84" width="116" height="34" rx="14" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/>
+        <circle cx="110" cy="60" r="18" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+        <circle cx="104" cy="58" r="2.5" fill="#0f172a"/><circle cx="116" cy="58" r="2.5" fill="#0f172a"/>
+        <circle cx="72" cy="74" r="10" fill="#fff" opacity="0.9"/><circle cx="88" cy="66" r="8" fill="#fff" opacity="0.9"/>
+        <circle cx="138" cy="72" r="11" fill="#fff" opacity="0.9"/><circle cx="154" cy="64" r="7" fill="#fff" opacity="0.9"/>`);
+    case 'police':
+      return wrap(`<rect x="78" y="80" width="64" height="44" rx="12" fill="#854d0e" stroke="#422006" stroke-width="3"/>
+        <circle cx="110" cy="56" r="20" fill="#fed7aa" stroke="#c2410c" stroke-width="2"/>
+        <path d="M84 44 L136 44 L130 28 L90 28 Z" fill="#713f12" stroke="#422006" stroke-width="2"/>
+        <circle cx="110" cy="36" r="5" fill="#facc15"/>
+        <circle cx="103" cy="56" r="2.5" fill="#0f172a"/><circle cx="117" cy="56" r="2.5" fill="#0f172a"/>
+        <path d="M104 64 Q110 69 116 64" stroke="#0f172a" stroke-width="2" fill="none"/>`);
+    case 'scene_water':
+      return wrap(`<rect x="18" y="102" width="184" height="24" rx="10" fill="#86efac"/>
+        <circle cx="74" cy="52" r="16" fill="#fed7aa"/><rect x="58" y="68" width="32" height="36" rx="8" fill="#38bdf8"/>
+        <rect x="92" y="72" width="30" height="20" rx="5" fill="#0284c7"/>
+        <path d="M122 80 L142 74 L142 88 Z" fill="#0284c7"/>
+        <path d="M144 82 L156 96 M148 80 L164 94" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+        <rect x="150" y="90" width="22" height="22" rx="4" fill="#d97706"/>
+        <circle cx="161" cy="78" r="14" fill="#22c55e"/><circle cx="152" cy="84" r="9" fill="#4ade80"/>`);
+    case 'scene_read':
+      return wrap(`<rect x="34" y="88" width="152" height="14" rx="5" fill="#b45309"/>
+        <rect x="46" y="102" width="12" height="26" fill="#78350f"/><rect x="162" y="102" width="12" height="26" fill="#78350f"/>
+        <circle cx="110" cy="48" r="18" fill="#fed7aa"/><path d="M90 48 Q90 26 110 26 Q130 26 130 48" fill="#1e293b"/>
+        <rect x="88" y="66" width="44" height="24" rx="8" fill="#f472b6"/>
+        <polygon points="82,88 110,76 138,88 110,96" fill="#fff" stroke="#0284c7" stroke-width="3"/>`);
+    case 'scene_play':
+      return wrap(`<rect x="16" y="100" width="188" height="26" rx="10" fill="#86efac"/>
+        <circle cx="62" cy="56" r="14" fill="#fed7aa"/><rect x="48" y="70" width="28" height="32" rx="7" fill="#fb923c"/>
+        <circle cx="158" cy="56" r="14" fill="#fed7aa"/><rect x="144" y="70" width="28" height="32" rx="7" fill="#a78bfa"/>
+        <circle cx="110" cy="76" r="18" fill="#fff" stroke="#0f172a" stroke-width="3"/>
+        <circle cx="110" cy="76" r="6" fill="#0f172a"/>`);
+    case 'scene_fruit':
+      return wrap(`<rect x="28" y="92" width="164" height="16" rx="6" fill="#d97706"/>
+        <circle cx="80" cy="46" r="17" fill="#fed7aa"/><rect x="60" y="64" width="40" height="30" rx="10" fill="#f472b6"/>
+        <circle cx="150" cy="56" r="14" fill="#fed7aa"/><rect x="134" y="70" width="32" height="24" rx="8" fill="#38bdf8"/>
+        <ellipse cx="115" cy="92" rx="22" ry="8" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+        <circle cx="108" cy="87" r="7" fill="#ef4444"/><circle cx="121" cy="87" r="7" fill="#facc15"/>`);
+    case 'scene_sweep':
+      return wrap(`<rect x="20" y="102" width="180" height="22" rx="8" fill="#fef08a"/>
+        <circle cx="96" cy="48" r="16" fill="#fed7aa"/><rect x="78" y="64" width="36" height="38" rx="9" fill="#4ade80"/>
+        <line x1="112" y1="60" x2="146" y2="112" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
+        <polygon points="132,102 162,102 170,120 124,120" fill="#facc15" stroke="#b45309" stroke-width="2"/>`);
+    case 'sign_poison':
+      return wrap(`<rect x="82" y="42" width="56" height="80" rx="12" fill="#475569" stroke="#1e293b" stroke-width="3"/>
+        <rect x="96" y="26" width="28" height="18" rx="4" fill="#ef4444"/>
+        <polygon points="110,56 132,96 88,96" fill="#ef4444" stroke="#fff" stroke-width="3"/>
+        <circle cx="110" cy="78" r="8" fill="#fff"/><circle cx="107" cy="77" r="2" fill="#0f172a"/><circle cx="113" cy="77" r="2" fill="#0f172a"/>`);
+    case 'sign_hospital':
+      return wrap(`<rect x="64" y="42" width="92" height="78" rx="10" fill="#fff" stroke="#0284c7" stroke-width="4"/>
+        <rect x="102" y="54" width="16" height="36" fill="#ef4444"/><rect x="92" y="64" width="36" height="16" fill="#ef4444"/>
+        <rect x="96" y="96" width="28" height="24" rx="4" fill="#bae6fd"/>`);
+    case 'sign_crosswalk':
+      return wrap(`<rect x="20" y="60" width="180" height="58" rx="8" fill="#334155"/>
+        <rect x="42" y="68" width="18" height="42" fill="#fff"/><rect x="76" y="68" width="18" height="42" fill="#fff"/>
+        <rect x="110" y="68" width="18" height="42" fill="#fff"/><rect x="144" y="68" width="18" height="42" fill="#fff"/>
+        <rect x="170" y="20" width="14" height="42" rx="4" fill="#0f172a"/>
+        <circle cx="177" cy="30" r="4" fill="#ef4444"/><circle cx="177" cy="48" r="4" fill="#22c55e"/>`);
+    case 'story_glass':
+      return wrap(`<polygon points="60,96 86,86 78,112" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+        <polygon points="104,98 134,90 120,118" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+        <polygon points="148,96 168,104 152,118" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+        <ellipse cx="110" cy="116" rx="68" ry="10" fill="rgba(56,189,248,0.35)"/>`);
+    case 'story_bee':
+      return wrap(`<ellipse cx="110" cy="54" rx="34" ry="26" fill="#facc15" stroke="#a16207" stroke-width="3"/>
+        <ellipse cx="110" cy="54" rx="22" ry="12" fill="#fbbf24"/>
+        <circle cx="72" cy="84" r="9" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="148" cy="80" r="9" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+        <line x1="36" y1="112" x2="96" y2="66" stroke="#78350f" stroke-width="6" stroke-linecap="round"/>`);
+    case 'story_cat':
+      return wrap(`<ellipse cx="110" cy="88" rx="36" ry="26" fill="#fdba74" stroke="#c2410c" stroke-width="3"/>
+        <circle cx="110" cy="56" r="22" fill="#fed7aa" stroke="#c2410c" stroke-width="3"/>
+        <polygon points="92,42 98,22 108,38" fill="#fdba74"/><polygon points="128,42 122,22 112,38" fill="#fdba74"/>
+        <circle cx="102" cy="54" r="3" fill="#0f172a"/><circle cx="118" cy="54" r="3" fill="#0f172a"/>
+        <path d="M104 64 Q110 68 116 64" stroke="#0f172a" stroke-width="2" fill="none"/>`);
+    case 'story_mango':
+      return wrap(`<ellipse cx="86" cy="76" rx="22" ry="28" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+        <ellipse cx="138" cy="76" rx="26" ry="32" fill="#fde047" stroke="#ca8a04" stroke-width="3"/>
+        <circle cx="144" cy="74" r="9" fill="#78350f"/>`);
+    case 'story_share':
+      return wrap(`<circle cx="80" cy="76" r="22" fill="#84cc16" stroke="#4d7c0f" stroke-width="3"/>
+        <rect x="118" y="64" width="44" height="32" rx="8" fill="#f472b6" stroke="#be185d" stroke-width="3"/>
+        <path d="M118 80 L162 80" stroke="#fff" stroke-width="4"/>`);
+    default:
+      return wrap(`<circle cx="110" cy="70" r="44" fill="#38bdf8" stroke="#0284c7" stroke-width="4"/>
+        <text x="110" y="84" text-anchor="middle" font-size="44" fill="#fff">📖</text>`);
+  }
+}
+
+const QUESTIONS = [
+  // Stage 1: Words (1-10)
+  { id: 1, stage: 1, type: 'mcq', art: 'durian', q: 'ข้อ 1: ภาพนี้ตรงกับคำในข้อใด', opts: ['ทุเรียน', 'มะม่วง', 'แตงโม'], ans: 0 },
+  { id: 2, stage: 1, type: 'mcq', art: 'arrow', q: 'ข้อ 2: ภาพนี้ตรงกับคำในข้อใด', opts: ['ลูกบอล', 'ลูกศร', 'ลูกโป่ง'], ans: 1 },
+  { id: 3, stage: 1, type: 'mcq', art: 'squid', q: 'ข้อ 3: ภาพนี้ตรงกับคำในข้อใด', opts: ['ปลาดุก', 'ปลากัด', 'ปลาหมึก'], ans: 2 },
+  { id: 4, stage: 1, type: 'mcq', art: 'phone', q: 'ข้อ 4: ภาพนี้ตรงกับคำในข้อใด', opts: ['โทรศัพท์', 'โทรทัศน์', 'วิทยุ'], ans: 0 },
+  { id: 5, stage: 1, type: 'mcq', art: 'bike', q: 'ข้อ 5: ภาพนี้ตรงกับคำในข้อใด', opts: ['รถยนต์', 'จักรยาน', 'รถไฟ'], ans: 1 },
+  { id: 6, stage: 1, type: 'mcq', art: 'pole', q: 'ข้อ 6: ภาพนี้ตรงกับคำในข้อใด', opts: ['ต้นไม้', 'เสาธง', 'เสาไฟฟ้า'], ans: 2 },
+  { id: 7, stage: 1, type: 'mcq', art: 'shrimp', q: 'ข้อ 7: ภาพนี้ตรงกับคำในข้อใด', opts: ['กุ้งเผา', 'ปลาทอด', 'ไก่ย่าง'], ans: 0 },
+  { id: 8, stage: 1, type: 'mcq', art: 'pan', q: 'ข้อ 8: ภาพนี้ตรงกับคำในข้อใด', opts: ['หม้อ', 'กระทะ', 'จาน'], ans: 1 },
+  { id: 9, stage: 1, type: 'mcq', art: 'bath', q: 'ข้อ 9: ภาพนี้ตรงกับคำในข้อใด', opts: ['แปรงฟัน', 'ล้างจาน', 'อาบน้ำ'], ans: 2 },
+  { id: 10, stage: 1, type: 'mcq', art: 'police', q: 'ข้อ 10: ภาพนี้ตรงกับคำในข้อใด', opts: ['ตำรวจ', 'คุณหมอ', 'คุณครู'], ans: 0 },
+
+  // Stage 2: RT Sentence Writing (11-15)
+  { id: 11, stage: 2, type: 'write', art: 'scene_water', q: 'ข้อ 11: เขียนประโยคเล่าเรื่องจากภาพ (ใคร ทำอะไร ที่ไหน)', hints: ['เด็กชาย', 'รดน้ำ', 'ต้นไม้', 'ในสวน'], keywords: ['รด', 'น้ำ', 'ต้นไม้', 'เด็ก', 'น้อง'] },
+  { id: 12, stage: 2, type: 'write', art: 'scene_read', q: 'ข้อ 12: เขียนประโยคเล่าเรื่องจากภาพ (ใคร ทำอะไร)', hints: ['เด็กหญิง', 'อ่าน', 'หนังสือ', 'ที่โต๊ะ'], keywords: ['อ่าน', 'หนังสือ', 'โต๊ะ', 'เด็ก', 'พี่'] },
+  { id: 13, stage: 2, type: 'write', art: 'scene_play', q: 'ข้อ 13: เขียนประโยคเล่าเรื่องจากภาพ (ใคร ทำอะไร)', hints: ['เด็ก', 'เล่น', 'ลูกบอล', 'ในสนาม'], keywords: ['เล่น', 'บอล', 'เตะ', 'เด็ก', 'สนาม'] },
+  { id: 14, stage: 2, type: 'write', art: 'scene_fruit', q: 'ข้อ 14: เขียนประโยคเล่าเรื่องจากภาพ (ใคร ทำอะไร)', hints: ['แม่', 'ปอก', 'ผลไม้', 'ให้ลูก'], keywords: ['แม่', 'ปอก', 'ผลไม้', 'กิน', 'ลูก'] },
+  { id: 15, stage: 2, type: 'write', art: 'scene_sweep', q: 'ข้อ 15: เขียนประโยคเล่าเรื่องจากภาพ (ใคร ทำอะไร)', hints: ['เด็ก', 'กวาด', 'บ้าน', 'สะอาด'], keywords: ['กวาด', 'บ้าน', 'พื้น', 'ไม้กวาด', 'เด็ก'] },
+
+  // Stage 3: Reading Comprehension (16-30)
+  { id: 16, stage: 3, type: 'mcq', art: 'scene_fruit', q: 'ข้อ 16: "ที่บ้านมาลี หนูดีแกงไก่ สุธีเดินไป จึงได้ชิมแกง" ใครทำอาหาร', opts: ['มาลี', 'หนูดี', 'สุธี'], ans: 1 },
+  { id: 17, stage: 3, type: 'mcq', art: 'scene_play', q: 'ข้อ 17: "มานานั่งอยู่ข้างหน้าวิภา แต่วิภาอยู่ข้างหลังปรีชา" ใครนั่งอยู่ตรงกลาง', opts: ['ปรีชา', 'วิภา', 'มานา'], ans: 1 },
+  { id: 18, stage: 3, type: 'mcq', art: 'bath', q: 'ข้อ 18: "ล้างมือทุกครั้ง ก่อนนั่งกินข้าว ป้องกันตัวเรา สะอาดปลอดภัย" บทร้อยกรองเน้นเรื่องอะไร', opts: ['ล้างมือ', 'กินข้าว', 'ตัวเรา'], ans: 0 },
+  { id: 19, stage: 3, type: 'mcq', art: 'default', q: 'ข้อ 19: "ฉันช่วยตายาย เลี้ยงควายไถนา เป็ดไก่และปลา เอาไว้ขายกัน" สัตว์อะไรไม่ได้เลี้ยงไว้ขาย', opts: ['ควาย', 'ปลา', 'เป็ด'], ans: 0 },
+  { id: 20, stage: 3, type: 'mcq', art: 'default', q: 'ข้อ 20: "แม่ขายเป็ดไก่ ต้องไปแต่เช้า คนแก่หนุ่มสาว เจี๊ยวจ๊าวจอแจ" กล่าวถึงสถานที่ใด', opts: ['บ้าน', 'ทุ่งนา', 'ตลาด'], ans: 2 },
+  { id: 21, stage: 3, type: 'mcq', art: 'default', q: 'ข้อ 21: "แพนด้าเลี้ยงลูกด้วยนม ชอบอยู่ตามลำพัง มันใช้อุ้งเท้าช่วยจับต้นไผ่กิน" ข้อความนี้ไม่ได้กล่าวถึงเรื่องใด', opts: ['อาหาร', 'ที่อยู่อาศัย', 'ลักษณะนิสัย'], ans: 1 },
+  { id: 22, stage: 3, type: 'mcq', art: 'default', q: 'ข้อ 22: "วัว ควาย สุนัข แลบลิ้นเพื่อระบายความร้อน ส่วนแมว กระต่าย จะเลียอุ้งเท้า" สัตว์คู่ใดระบายความร้อนเหมือนกัน', opts: ['สุนัข – วัว', 'แมว – ควาย', 'กระต่าย – สุนัข'], ans: 0 },
+  { id: 23, stage: 3, type: 'mcq', art: 'sign_poison', q: 'ข้อ 23: เด็กหญิงสมใจพบขวดที่มีสัญลักษณ์หัวกะโหลกนี้ในบ้าน ควรทำอย่างไร', opts: ['หยิบขวดมาดู', 'เก็บซ่อนให้มิดชิด', 'อยู่ให้ห่างไกลจากขวด'], ans: 2 },
+  { id: 24, stage: 3, type: 'mcq', art: 'sign_hospital', q: 'ข้อ 24: ใยไหมเป็นไข้ แม่จะพาไปที่สถานที่ใด', opts: ['ตลาด', 'โรงพยาบาล', 'สวนสนุก'], ans: 1 },
+  { id: 25, stage: 3, type: 'mcq', art: 'sign_crosswalk', q: 'ข้อ 25: แก้มใสจะข้ามถนนไปซื้อของฝั่งตรงข้ามที่ไม่มีสะพานลอย ต้องมองหาสัญลักษณ์ใด', opts: ['ทางม้าลาย', 'ป้ายห้ามจอด', 'ป้ายเลี้ยวขวา'], ans: 0 },
+  { id: 26, stage: 3, type: 'mcq', art: 'story_glass', q: 'ข้อ 26: ฟ้ากับฟางทำแก้วน้ำตกแตก แล้ววิ่งหนีไป ฝ้ายวิ่งเข้ามาโดยไม่มองพื้น ข้อใดน่าจะเกิดขึ้นต่อไป', opts: ['ฟ้าตะโกนบอกเพื่อน', 'ฝ้ายโดนแก้วบาด', 'ฟางเช็ดน้ำที่พื้น'], ans: 1 },
+  { id: 27, stage: 3, type: 'mcq', art: 'story_bee', q: 'ข้อ 27: แก้วและเพื่อนเห็นรังผึ้งใต้ต้นไม้ จึงใช้ไม้ตีรังผึ้ง จะเกิดอะไรขึ้นเป็นอันดับแรก', opts: ['ได้กินน้ำผึ้ง', 'โดนผึ้งต่อย', 'ไม่ตีรังผึ้งอีก'], ans: 1 },
+  { id: 28, stage: 3, type: 'mcq', art: 'story_cat', q: 'ข้อ 28: น้องฟ้าเห็นแมวหลงทาง จึงขอคุณแม่ดูแลรักษาและช่วยตามหาเจ้าของ ข้อคิดสำคัญคืออะไร', opts: ['ใจดีมีเมตตา', 'รู้จักพึ่งพาอาศัย', 'มีความรับผิดชอบ'], ans: 0 },
+  { id: 29, stage: 3, type: 'mcq', art: 'story_mango', q: 'ข้อ 29: มาลีเก็บมะม่วงลูกเล็กได้แล้ว แต่โยนทิ้งเพื่อเอาลูกใหญ่ที่ถูกกระรอกเจาะกิน ข้อคิดที่ได้คืออะไร', opts: ['อย่าท้อแท้', 'อย่าประมาท', 'อย่าโลภมาก'], ans: 2 },
+  { id: 30, stage: 3, type: 'mcq', art: 'story_share', q: 'ข้อ 30: เป๋เก็บมะนาวไปฝากปองบ่อย ๆ ส่วนปองนำขนมไปฝากเป๋ ทำให้สองครอบครัวสนิทกัน ข้อคิดที่ได้คืออะไร', opts: ['การมีวินัย', 'การมีน้ำใจ', 'การประหยัด'], ans: 1 }
+];
+
+// Audio helpers
+function playTone(freq, dur=0.14, type='sine') {
+  if (!sfxEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch(e){}
+}
+function sfxCorrect() { playTone(523, 0.12); setTimeout(() => playTone(659, 0.12), 110); setTimeout(() => playTone(784, 0.2), 220); }
+function sfxWrong() { playTone(240, 0.22, 'sawtooth'); setTimeout(() => playTone(180, 0.25, 'sawtooth'), 180); }
+
+function speak(text) {
+  if (!ttsEnabled || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'th-TH'; u.rate = 0.92; u.pitch = 1.05;
+  window.speechSynthesis.speak(u);
+}
+function stopTTS() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+function toggleTTS() {
+  ttsEnabled = !ttsEnabled;
+  if (!ttsEnabled) stopTTS();
+  document.getElementById('btnToggleTTS').textContent = ttsEnabled ? '🔊 เสียงอ่าน: เปิด' : '🔇 เสียงอ่าน: ปิด';
+}
+function toggleSFX() {
+  sfxEnabled = !sfxEnabled;
+  document.getElementById('btnToggleSFX').textContent = sfxEnabled ? '🔔 เอฟเฟกต์: เปิด' : '🔕 เอฟเฟกต์: ปิด';
+}
+function speakPrompt() {
+  const q = QUESTIONS[currentProfile.idx];
+  speak(q.q);
+}
+
+// Storage
+function loadProfiles() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e) { return []; }
+}
+function saveProfiles(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+function saveCurrent() {
+  if (!currentProfile) return;
+  const list = loadProfiles();
+  const i = list.findIndex(p => p.id === currentProfile.id);
+  if (i >= 0) list[i] = currentProfile; else list.push(currentProfile);
+  saveProfiles(list);
+}
+
+function renderAvatars() {
+  const g = document.getElementById('avatarGrid');
+  g.innerHTML = AVATARS.map((a, i) => `
+    <div class="avatar-opt ${i === selectedAvatar ? 'selected' : ''}" onclick="selectAvatar(${i})">
+      ${getAvatarSVG(i, 46)}
+      <div style="font-size:0.78rem;font-weight:700;margin-top:4px;">${a.name}</div>
+    </div>
+  `).join('');
+}
+function selectAvatar(i) { selectedAvatar = i; renderAvatars(); }
+
+function renderSavedProfiles() {
+  const list = loadProfiles();
+  const wrap = document.getElementById('savedProfilesWrap');
+  const el = document.getElementById('profileList');
+  if (!list.length) { wrap.classList.add('hidden'); return; }
+  wrap.classList.remove('hidden');
+  el.innerHTML = list.map(p => `
+    <div class="profile-item">
+      <div style="display:flex;align-items:center;gap:8px;">
+        ${getAvatarSVG(p.avatar, 36)}
+        <div>
+          <div style="font-weight:700;">${p.name}</div>
+          <div style="font-size:0.8rem;color:#94a3b8;">ชั้น ${p.cls} เลขที่ ${p.no} • ข้อ ${Math.min(p.idx+1, 30)}/30 • ⭐ ${p.score}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-primary btn-sm" onclick="resumeProfile('${p.id}')">เล่นต่อ</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteProfile('${p.id}')">ลบ</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function deleteProfile(id) {
+  saveProfiles(loadProfiles().filter(p => p.id !== id));
+  renderSavedProfiles();
+}
+
+function startNewGame() {
+  const name = document.getElementById('inName').value.trim() || 'นักบินอวกาศ';
+  const cls = document.getElementById('inClass').value.trim() || 'ป.1';
+  const no = document.getElementById('inNo').value.trim() || '-';
+  currentProfile = {
+    id: 'p_' + Date.now(), name, cls, no, avatar: selectedAvatar,
+    idx: 0, score: 0, combo: 0, bonusDone: false
+  };
+  bonusDone = false;
+  saveCurrent();
+  openGame();
+}
+
+function resumeProfile(id) {
+  const p = loadProfiles().find(x => x.id === id);
+  if (!p) return;
+  currentProfile = p;
+  bonusDone = !!p.bonusDone;
+  if (currentProfile.idx >= QUESTIONS.length) showFinish(); else openGame();
+}
+
+function showScreen(id) {
+  ['screenHome','screenGame','screenBonus','screenFinish'].forEach(s => document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.getElementById('btnExitHome').classList.toggle('hidden', id === 'screenHome');
+}
+
+function exitToHome() {
+  stopTTS();
+  saveCurrent();
+  renderSavedProfiles();
+  showScreen('screenHome');
+}
+
+function openGame() {
+  showScreen('screenGame');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const idx = currentProfile.idx;
+  if (idx >= QUESTIONS.length) { showFinish(); return; }
+  if (idx === 10 && !bonusDone) {
+    showScreen('screenBonus');
+    document.getElementById('bonusResult').textContent = '';
+    document.getElementById('btnAfterBonus').classList.add('hidden');
+    return;
+  }
+  const q = QUESTIONS[idx];
+  document.getElementById('hudAvatar').innerHTML = getAvatarSVG(currentProfile.avatar, 36);
+  document.getElementById('hudPlayer').textContent = currentProfile.name;
+  document.getElementById('hudMeta').textContent = `ชั้น ${currentProfile.cls} | เลขที่ ${currentProfile.no}`;
+  document.getElementById('hudStage').textContent = q.stage === 1 ? 'ด่าน 1: คำศัพท์' : q.stage === 2 ? 'ด่าน 2: แต่งประโยค RT' : 'ด่าน 3: อ่านรู้เรื่อง';
+  document.getElementById('hudScore').textContent = currentProfile.score;
+  document.getElementById('hudCombo').textContent = `🔥 x${currentProfile.combo}`;
+  document.getElementById('progressFill').style.width = `${Math.round((idx / QUESTIONS.length) * 100)}%`;
+
+  document.getElementById('artBox').innerHTML = getArtSVG(q.art);
+  document.getElementById('qPrompt').textContent = q.q;
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback'; fb.textContent = '';
+  document.getElementById('btnNext').classList.add('hidden');
+
+  const optArea = document.getElementById('optionsArea');
+  const writeArea = document.getElementById('writeArea');
+  if (q.type === 'mcq') {
+    optArea.classList.remove('hidden'); writeArea.classList.add('hidden');
+    optArea.innerHTML = q.opts.map((opt, i) => `
+      <div class="opt-row">
+        <button class="opt-btn" id="opt_${i}" onclick="answerMCQ(${i})">
+          <span class="opt-num">${i+1}</span><span>${opt}</span>
+        </button>
+        <button class="speak-btn" onclick="speak('${opt.replace(/'/g,'')}')" title="ฟังตัวเลือก">🔊</button>
+      </div>
+    `).join('');
+  } else {
+    optArea.classList.add('hidden'); writeArea.classList.remove('hidden');
+    document.getElementById('sentenceInput').value = '';
+    document.getElementById('hintChips').innerHTML = q.hints.map(h =>
+      `<span class="chip" onclick="appendHint('${h}')">+ ${h}</span>`
+    ).join('');
+  }
+}
+
+function appendHint(word) {
+  const inp = document.getElementById('sentenceInput');
+  inp.value = (inp.value ? inp.value + ' ' : '') + word;
+  inp.focus();
+}
+
+function answerMCQ(choice) {
+  const q = QUESTIONS[currentProfile.idx];
+  const btns = [0,1,2].map(i => document.getElementById('opt_' + i));
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('feedbackBox');
+  if (choice === q.ans) {
+    btns[choice].classList.add('correct');
+    currentProfile.combo += 1;
+    const bonus = currentProfile.combo >= 3 ? 5 : 0;
+    const gained = 10 + bonus;
+    currentProfile.score += gained;
+    sfxCorrect();
+    fb.className = 'feedback show ok';
+    fb.textContent = `🎉 เก่งมาก! ตอบถูกต้อง +${gained} แต้ม ${bonus ? '(โบนัสคอมโบ +5!)' : ''}`;
+    speak('เก่งมากครับ ตอบถูกต้อง');
+  } else {
+    btns[choice].classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+    currentProfile.combo = 0;
+    sfxWrong();
+    fb.className = 'feedback show no';
+    fb.textContent = `💡 ยังไม่ถูกนะ คำตอบที่ถูกต้องคือข้อ ${q.ans+1}: ${q.opts[q.ans]}`;
+    speak('ยังไม่ถูกนะครับ ลองดูเฉลยกัน');
+  }
+  saveCurrent();
+  document.getElementById('hudScore').textContent = currentProfile.score;
+  document.getElementById('hudCombo').textContent = `🔥 x${currentProfile.combo}`;
+  document.getElementById('btnNext').classList.remove('hidden');
+}
+
+const SENTENCE_RULES = {
+  11: {
+    subjects: ['เด็กชาย', 'เด็ก', 'น้อง', 'พี่', 'เขา', 'หนู'],
+    verbs: ['รดน้ำ', 'รด'],
+    objects: ['ต้นไม้', 'ดอกไม้', 'พืช', 'ผัก'],
+    sample: 'เด็กชายรดน้ำต้นไม้ในสวน'
+  },
+  12: {
+    subjects: ['เด็กหญิง', 'เด็ก', 'น้อง', 'พี่', 'เขา', 'หนู'],
+    verbs: ['อ่าน'],
+    objects: ['หนังสือ', 'นิทาน', 'สมุด'],
+    sample: 'เด็กหญิงอ่านหนังสือที่โต๊ะ'
+  },
+  13: {
+    subjects: ['เด็ก', 'น้อง', 'พี่', 'เพื่อน', 'เขา', 'พวกเรา'],
+    verbs: ['เล่น', 'เตะ', 'โยน'],
+    objects: ['ลูกบอล', 'บอล', 'ฟุตบอล'],
+    sample: 'เด็กเล่นลูกบอลในสนาม'
+  },
+  14: {
+    subjects: ['แม่', 'คุณแม่', 'มารดา'],
+    verbs: ['ปอก', 'ปลอก', 'หั่น', 'ผ่า'],
+    objects: ['ผลไม้', 'มะม่วง', 'แอปเปิล', 'แตงโม'],
+    sample: 'แม่ปอกผลไม้ให้ลูก'
+  },
+  15: {
+    subjects: ['เด็ก', 'น้อง', 'พี่', 'หนู', 'เขา'],
+    verbs: ['กวาด'],
+    objects: ['บ้าน', 'พื้น', 'ห้อง', 'ลาน'],
+    sample: 'เด็กกวาดบ้านสะอาด'
+  }
+};
+
+function findFirstPos(text, words) {
+  let best = -1;
+  for (const w of words) {
+    const idx = text.indexOf(w);
+    if (idx !== -1 && (best === -1 || idx < best)) best = idx;
+  }
+  return best;
+}
+
+function checkSentence() {
+  const q = QUESTIONS[currentProfile.idx];
+  const rawTxt = document.getElementById('sentenceInput').value.trim();
+  const fb = document.getElementById('feedbackBox');
+  if (!rawTxt) {
+    fb.className = 'feedback show no';
+    fb.textContent = 'กรุณาพิมพ์ประโยค หรือกดคำใบ้ด้านบนก่อนนะครับ';
+    return;
+  }
+
+  const rule = SENTENCE_RULES[q.id];
+  const compact = rawTxt.replace(/\s+/g, '');
+  const tokens = rawTxt.split(/\s+/).filter(Boolean);
+
+  let rtScore = 0;
+  let validOrder = false;
+  let hasSubject = false;
+  let hasVerb = false;
+  let hasObject = false;
+
+  if (rule) {
+    const sPos = findFirstPos(compact, rule.subjects);
+    const vPos = findFirstPos(compact, rule.verbs);
+    const oPos = findFirstPos(compact, rule.objects);
+    hasSubject = sPos !== -1;
+    hasVerb = vPos !== -1;
+    hasObject = oPos !== -1;
+
+    const firstTokenIsVerb = rule.verbs.some(v => tokens[0] === v || rawTxt.startsWith(v + ' '));
+    const firstTokenIsObj = rule.objects.some(o => tokens[0] === o || rawTxt.startsWith(o + ' '));
+    const objBeforeVerbInCompact = (vPos !== -1 && oPos !== -1 && oPos < vPos && sPos === -1);
+
+    if (hasSubject && hasVerb && hasObject && sPos < vPos && vPos < oPos && !firstTokenIsVerb && !firstTokenIsObj) {
+      rtScore = 2;
+      validOrder = true;
+    } else if (hasVerb && (hasSubject || hasObject) && !firstTokenIsVerb && !objBeforeVerbInCompact && !(tokens.length >= 3 && firstTokenIsObj)) {
+      rtScore = 1;
+    } else {
+      rtScore = 0;
+    }
+  } else {
+    let match = 0;
+    q.keywords.forEach(k => { if (compact.includes(k)) match++; });
+    rtScore = match >= 2 ? 2 : (match === 1 ? 1 : 0);
+    validOrder = rtScore === 2;
+  }
+
+  if (!currentProfile.sentenceLog) currentProfile.sentenceLog = {};
+  currentProfile.sentenceLog[q.id] = { text: rawTxt, rtScore };
+
+  if (rtScore === 2) {
+    const pts = 20;
+    currentProfile.score += pts;
+    currentProfile.combo += 1;
+    sfxCorrect();
+    fb.className = 'feedback show ok';
+    fb.textContent = `✍️ ได้คะแนนเกณฑ์ RT: 2/2 คะแนน (+${pts} แต้มอวกาศ) — เรียงประโยคถูกต้อง: "${rawTxt}"`;
+    speak('เยี่ยมมากครับ เรียงประโยคถูกต้อง ได้ 2 เต็ม 2 คะแนน');
+  } else if (rtScore === 1) {
+    const pts = 10;
+    currentProfile.score += pts;
+    currentProfile.combo = 0;
+    sfxCorrect();
+    const tip = rule ? `ลองเรียงใหม่ให้ครบใจความ เช่น "${rule.sample}"` : 'ลองเติมประธาน กริยา และกรรมให้ครบ';
+    fb.className = 'feedback show ok';
+    fb.textContent = `📝 ได้คะแนนเกณฑ์ RT: 1/2 คะแนน (+${pts} แต้มอวกาศ) — ยังไม่ครบหรือลำดับยังไม่ชัด: "${rawTxt}" (${tip})`;
+    speak('ได้ 1 คะแนนครับ ลองดูตัวอย่างประโยคเพิ่มเติมนะ');
+  } else {
+    currentProfile.combo = 0;
+    sfxWrong();
+    const tip = rule ? `ตัวอย่างประโยคที่ถูก: "${rule.sample}"` : 'ลองเรียงประธาน + กริยา + กรรมใหม่ครับ';
+    fb.className = 'feedback show no';
+    fb.textContent = `❌ ยังไม่ได้คะแนนเกณฑ์ RT: 0/2 คะแนน — ลำดับคำยังไม่เป็นประโยค: "${rawTxt}" (${tip})`;
+    speak('ยังไม่เป็นประโยคนะครับ ลองเรียงคำใหม่ดู');
+  }
+
+  saveCurrent();
+  document.getElementById('hudScore').textContent = currentProfile.score;
+  document.getElementById('hudCombo').textContent = `🔥 x${currentProfile.combo}`;
+  document.getElementById('btnNext').classList.remove('hidden');
+}
+
+function pickMeteor(i) {
+  if (bonusDone) return;
+  bonusDone = true;
+  currentProfile.bonusDone = true;
+  const rewards = [10, 20, 30];
+  const gained = rewards[Math.floor(Math.random() * rewards.length)];
+  currentProfile.score += gained;
+  sfxCorrect();
+  saveCurrent();
+  document.getElementById('bonusResult').textContent = `🎊 ยินดีด้วย! ได้รับแต้มโบนัส +${gained} แต้ม!`;
+  speak(`ยินดีด้วย ได้รับแต้มโบนัส ${gained} แต้ม`);
+  document.getElementById('btnAfterBonus').classList.remove('hidden');
+}
+
+function resumeAfterBonus() {
+  openGame();
+}
+
+function nextQuestion() {
+  stopTTS();
+  currentProfile.idx += 1;
+  saveCurrent();
+  if (currentProfile.idx >= QUESTIONS.length) showFinish(); else renderQuestion();
+}
+
+function showFinish() {
+  showScreen('screenFinish');
+  const s = currentProfile.score;
+  const rank = s >= 300 ? 'ผู้บัญชาการอวกาศระดับตำนาน 🌟' : s >= 200 ? 'กัปตันยานอวกาศยอดเยี่ยม 🚀' : 'นักสำรวจอวกาศสุดเก่ง ⭐';
+  document.getElementById('certName').textContent = currentProfile.name;
+  document.getElementById('certMeta').textContent = `ชั้น ${currentProfile.cls} เลขที่ ${currentProfile.no}`;
+  document.getElementById('certScore').textContent = s;
+  document.getElementById('certRank').textContent = `ยศ: ${rank}`;
+  sfxCorrect();
+}
+
+renderAvatars();
+renderSavedProfiles();
+</script>
+</body>
+</html>
